@@ -1,6 +1,6 @@
 ---
 name: diary-writing
-description: Write or edit Obsidian Diary entries, especially technical tinkering and troubleshooting notes.
+description: Write or edit Obsidian Journal entries, especially technical tinkering and troubleshooting notes.
 ---
 
 # 日记写作
@@ -9,12 +9,12 @@ description: Write or edit Obsidian Diary entries, especially technical tinkerin
 
 ## 适用范围
 
-为项目的 `Diary/` 目录起草或修改日记。默认写中文，技术名词、命令和原始输出保留原样。写博客、社交媒体内容或普通技术文档时，不自动套用日记格式。
+为项目的 `Journal/` 目录起草或修改日记。默认写中文，技术名词、命令和原始输出保留原样。写博客、社交媒体内容或普通技术文档时，不自动套用日记格式。
 
 ## 语料与声音
 
-- 以 `Diary/` 近 12 个月的笔记为主要语料，按文件名和 `创建时间` 判断新旧；抽看与当前主题相近的少量笔记即可。
-- 近期 Diary 的实际写法优先于人物风格摘要。旧 Twitter 风格只作背景，不移植其高频情绪表情或夸张语气。
+- 以 `Journal/` 近 12 个月的笔记为主要语料，按文件名和 `创建时间` 判断新旧；抽看与当前主题相近的少量笔记即可。
+- 近期 Journal 的实际写法优先于人物风格摘要。旧 Twitter 风格只作背景，不移植其高频情绪表情或夸张语气。
 - 用第一人称记录自己看到什么、先怎么判断、后来查到什么。中文为主，保留自然使用的英文技术词。
 - 直接从具体问题、现象或发现写起。语气平实、克制，允许简短的自嘲或吐槽；不套固定开场、口号或博客式收尾。
 - 句子通常简洁；技术因果链需要时可以写长。按信息关系分段，不为追求短句把过程切碎。
@@ -57,4 +57,4 @@ description: Write or edit Obsidian Diary entries, especially technical tinkerin
 
 ## 修改已有笔记
 
-保留原有事实、限定、链接、代码、标题和结构；除非用户要求重组，不重写无关段落。不要把 Diary 改成教程、RCA 模板或面向读者的博客文章。遇到凭据、令牌或私钥时，不把秘密值复制进笔记；用明确的脱敏占位符替代，同时保留理解问题所需的非敏感信息。
+保留原有事实、限定、链接、代码、标题和结构；除非用户要求重组，不重写无关段落。不要把 Journal 改成教程、RCA 模板或面向读者的博客文章。遇到凭据、令牌或私钥时，不把秘密值复制进笔记；用明确的脱敏占位符替代，同时保留理解问题所需的非敏感信息。

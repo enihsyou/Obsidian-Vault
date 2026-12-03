@@ -2,7 +2,7 @@
 创建时间: 2025-08-12T13:51:05+08:00
 相关链接:
 - https://blog.kokomi.me/posts/enable-ssh-for-rg-ma3063
-修改时间: 2026-08-06T16:50:17+08:00
+修改时间: 2026-12-03T18:12:00+08:00
 ---
 #已发布
 
@@ -197,6 +197,6 @@ ebtables -t broute -D BROUTING -p IPv6 --ip6-proto udp --ip6-dport 53 -j dnat --
 > 这么操作后 `/etc/config/rg_firewall` 文件内容未来不会被复写，需要再手动去把已经生成的规则删了。
 > 不过注意不要把 `web_hijack` 这条规则删了，否则会导致无法从内网访问管理页面
 
-不过始终没有找到谁往 `/var/resolv.conf.auto` 里加的 114.114.114.114，不过作为个桥接路由，不连到它的 DNS 服务器上管它呢。（后续：[[Diary/2026-08-06#定位 RG-MA3063 中谁设置的 114.114.114.114]]）
+不过始终没有找到谁往 `/var/resolv.conf.auto` 里加的 114.114.114.114，不过作为个桥接路由，不连到它的 DNS 服务器上管它呢。（后续：[[Journal/2026-08-06#定位 RG-MA3063 中谁设置的 114.114.114.114]]）
 
 调用 `ubus call dnsmasq metrics` 看看，应该不再有新的 dns_queries 了，局域网内通过 DHCP 注册的 DNS 记录也能正常查询了 💖

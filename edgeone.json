@@ -3,6 +3,18 @@
   "buildCommand": "./scripts/edgeone-build.sh",
   "installCommand": "pnpm install",
   "outputDirectory": "./public",
+  "redirects": [
+    {
+      "source": "/Diary",
+      "destination": "/Journal/",
+      "statusCode": 301
+    },
+    {
+      "source": "/Diary/*",
+      "destination": "/Journal/:splat",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/static/giscus/*.css",

@@ -1,6 +1,6 @@
 ---
 创建时间: 2025-03-20T00:54:58+08:00
-修改时间: 2025-03-20T00:54:58+08:00
+修改时间: 2026-12-07T21:54:25+08:00
 ---
 Windows world
 shim batch file
@@ -51,3 +51,5 @@ python 用 vfox 管理
 venv 用 uv 管理
 tool run 放在 AppData\Roaming\uv\tools 并自动复制到 .local/bin
 uv 记得 uv venv --seed, pip require-virtualenv = true
+
+`2026-12-07` 经过 2 年的使用 [jphilbert/shim_executable: Make Shims for Executables (like Chocolatey and Scoop)](https://github.com/jphilbert/shim_executable) 是最佳选择

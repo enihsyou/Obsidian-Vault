@@ -1,6 +1,6 @@
 ---
 创建时间: 2026-09-27T15:06:37+08:00
-修改时间: 2026-12-18T02:03:40+08:00
+修改时间: 2026-12-18T02:04:53+08:00
 ---
 AI agent 工作须知。
 
@@ -15,8 +15,6 @@ AI Agent 撰写的笔记或章节，须在对应内容处添加 `#AIGC` 标签�
 撰写或修改仓库内的 Markdown 笔记时，遵循 [md-writing Skill](.agents/skills/md-writing/SKILL.md)，按其中的规则维护 `修改时间`；日记另参考 [diary-writing Skill](.agents/skills/diary-writing/SKILL.md)。
 
 ## 排错日记
-
-#AIGC
 
 - 按「现象 → 原因 → 改动」写，用自然段，省去加粗和三级标题。
 - 写明配置文件路径，用 `diff` 展示改动位置。正文只解释原因和顺序，脚本或 diff 里已有的步骤不用复述。

@@ -1,12 +1,16 @@
 ---
 创建时间: 2026-10-25T21:17:07+08:00
-修改时间: 2026-12-08T19:03:48+08:00
+修改时间: 2026-12-18T22:11:35+08:00
 ---
 #AIGC
 
-Claude Code 使用第三方模型时，除了主对话，后台任务、权限分类和常驻上下文也可能产生开销。下面分别记录配置项的设计用意，以及更换客户端或计费方式带来的差异。减少 Token 数量和降低费用是两种不同的收益。
+使用 AI 编程工具时，除了主对话，后台任务、权限分类、记忆流水线和常驻上下文也可能产生开销。下面按工具记录配置项的设计用意，以及更换客户端或计费方式带来的差异。减少 Token 数量和降低费用是两种不同的收益。
 
-## 配置文件
+## Claude Code
+
+Claude Code 使用第三方模型时，除了主对话，后台任务、权限分类和常驻上下文也可能产生开销。
+
+### 配置文件
 
 1. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"`：关闭自动更新、遥测、错误报告等非必要流量，减少与任务无关的后台网络活动。这些请求并不都涉及模型推理，因此不能直接把减少网络请求算成节省 Token。它也会关闭功能标志获取，影响依赖这些标志的功能。[环境变量文档](https://code.claude.com/docs/en/env-vars#variables)
 2. `ENABLE_TOOL_SEARCH: "true"`：让 MCP 工具按需搜索、加载，避免一开始就把全部工具定义放进上下文。工具越多、参数说明越长，减少的输入 Token 通常越明显。[工具搜索说明](https://code.claude.com/docs/en/env-vars#variables)
@@ -27,12 +31,30 @@ Claude Code 使用第三方模型时，除了主对话，后台任务、权限�
 13. `CLAUDE_CODE_ENABLE_TOKEN_USAGE_ATTACHMENT: "0"`：不向主线程追加用量附件，减少反复出现的用量文本。它与 `totalTokensReminder` 控制的是不同附件；原本未开启时，无需额外设置。该变量来自源码分析，尚未公开。[变量读取方式](https://harness.dtmont.com/claude-code/env-vars/#claude-code-enable-token-usage-attachment)、[用量附件注入条件](https://harness.dtmont.com/claude-code/system-reminders/#token-usage)
 14. `CLAUDE_CODE_SILENT_TURN_REMINDER: "0"`：关闭模型连续工作却较久没有向用户回复时注入的进度提醒，省去提醒文本，也可能减少由此触发的中途播报。后者取决于模型行为，代价是长任务期间更少主动汇报；原本未启用这项提醒的模型不会受益。该变量同样属于未公开开关。[变量读取方式](https://harness.dtmont.com/claude-code/env-vars/#claude-code-silent-turn-reminder)、[静默提醒注入条件](https://harness.dtmont.com/claude-code/system-reminders/#silent-turn-reminder)
 
-### 功能取舍较大的选项
+#### 功能取舍较大的选项
 
 1. `CLAUDE_CODE_DISABLE_ATTACHMENTS: "1"`：跳过大部分上下文附件收集，包括 IDE 当前文件、选区、诊断和部分状态信息，从源头减少自动注入。代价是模型失去这些现场信息，`@文件` 也不再自动展开为文件内容，可能需要额外读文件；它不是只关闭装饰性提醒的开关。[附件收集路径](https://harness.dtmont.com/claude-code/system-reminders/#attachment-collection-per-turn)、[环境变量文档](https://code.claude.com/docs/en/env-vars#variables)
 2. `CLAUDE_CODE_SIMPLE: "1"`：使用极简提示，主要保留 Bash、文件读取和编辑工具，同时关闭技能、Hooks、子代理、自动记忆、`CLAUDE.md` 等机制的自动发现。适合独立、简单的任务；依赖项目指令和技能的日常工作不宜为了缩短提示而整体关闭这些能力。它与只缩短提示的 `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` 作用范围不同。[环境变量文档](https://code.claude.com/docs/en/env-vars#variables)
 
 上述未公开选项的依据是源码映射站所分析的构建，后续版本可能变化；这里只记录注入机制，不据此推算具体能省多少 Token。
+
+## Codex
+
+当 `~/.codex/config.toml` 启用了 Memories 功能（`[features]` 下 `memories = true`，且 `[memories]` 下 `generate_memories = true`）时，启动 Codex——哪怕只是执行一个轻量任务——也会自动触发后台 Memory Pipeline：
+
+- Phase 1（`memory_stage1`）：从未处理的历史会话中提取摘要，写入 `~/.codex/memories/raw_memories.md` 和 `memories/rollout_summaries/`。
+- Phase 2（`memory_consolidate_global`）：整合全局记忆（例如生成 `phase2_workspace_diff.md`）。
+
+该后台流水线默认调用 `gpt-6.1-terra`，且可能集中发出多笔后台请求，间接消耗可观的 Token。
+
+减少这部分开销的两种配置方式（均在 `~/.codex/config.toml` 中修改）：
+
+1. `[memories]` 下设置 `generate_memories = false`：停止后台生成记忆；若同时保留 `use_memories = true`，仍可只读使用已有记忆。
+2. `[features]` 下设置 `memories = false`：直接关闭整个 Memories 功能。
+
+## Antigravity
+
+Antigravity 会自动调用 **Gemini 3.1 Flash** 处理辅助和后台任务，这部分调用同样会间接消耗额外的 Token。目前该行为无法通过配置关闭。
 
 ## 更换 Harness 与计费方式
 

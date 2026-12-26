@@ -26,3 +26,5 @@ python .agents/skills/md-writing/scripts/update_modified_time.py "目录/笔记.
 脚本只在 YAML frontmatter 中新增或替换 `修改时间`，保留其他属性、正文、换行风格和 UTF-8 BOM。缺少该属性时，优先插入唯一的 `创建时间` 后面，否则插入 frontmatter 结束分隔符前。
 
 脚本要求目标为 UTF-8 Markdown 文件，且以完整的 YAML frontmatter 开头；重复的 `修改时间` 属性会导致报错。遇到缺少或未闭合的 frontmatter 等问题时，先说明原因并处理文件结构，不反复尝试替换。
+
+脚本默认会扫描 frontmatter 之后的正文是否包含 `#AIGC` 标签；缺失时会直接报错（退出码 `1`）且不写入文件，提示 AI 补上 `#AIGC`。若本次仅为修改、润色已有的人工撰写笔记而不需要新增 `#AIGC`，可显式传入 `--allow-missing-aigc` 跳过该检查。

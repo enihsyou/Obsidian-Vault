@@ -15,6 +15,7 @@ MODIFIED_LINE = re.compile(
     r"^(?P<prefix>修改时间[ \t]*:[ \t]*)(?P<value>.*?)(?P<suffix>[ \t]*(?:#.*)?)$"
 )
 CREATED_KEY = re.compile(r"^创建时间[ \t]*:")
+AIGC_TAG = re.compile(r"(?<![\w/#])#AIGC(?![\w/-])")
 
 
 def line_body(line: str) -> str:
@@ -39,9 +40,19 @@ def frontmatter_end(lines: list[str]) -> int:
     raise ValueError("YAML frontmatter has no closing delimiter")
 
 
-def update_frontmatter(text: str, timestamp: str) -> str:
+def has_aigc_tag(lines: list[str], closing_index: int) -> bool:
+    return bool(AIGC_TAG.search("".join(lines[closing_index + 1 :])))
+
+
+def update_frontmatter(text: str, timestamp: str, *, allow_missing_aigc: bool = False) -> str:
     lines = text.splitlines(keepends=True)
     closing_index = frontmatter_end(lines)
+    if not allow_missing_aigc and not has_aigc_tag(lines, closing_index):
+        raise ValueError(
+            "note body is missing the #AIGC tag (required for AI-drafted notes or sections). "
+            "Add #AIGC to the AI-drafted note/section and re-run, or pass --allow-missing-aigc "
+            "if you are only editing existing human-written content"
+        )
     modified_indices = [
         index for index in range(1, closing_index) if MODIFIED_KEY.match(line_body(lines[index]))
     ]
@@ -73,7 +84,7 @@ def update_frontmatter(text: str, timestamp: str) -> str:
     return "".join(lines)
 
 
-def update_file(path: Path) -> str:
+def update_file(path: Path, *, allow_missing_aigc: bool = False) -> str:
     if path.suffix.lower() != ".md":
         raise ValueError("target must be a Markdown file")
 
@@ -81,7 +92,7 @@ def update_file(path: Path) -> str:
     has_bom = original.startswith(b"\xef\xbb\xbf")
     text = original.decode("utf-8-sig")
     timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
-    updated = update_frontmatter(text, timestamp)
+    updated = update_frontmatter(text, timestamp, allow_missing_aigc=allow_missing_aigc)
     encoded = updated.encode("utf-8")
     path.write_bytes((b"\xef\xbb\xbf" if has_bom else b"") + encoded)
     return timestamp
@@ -90,10 +101,15 @@ def update_file(path: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("note", type=Path, help="Markdown file to update")
+    parser.add_argument(
+        "--allow-missing-aigc",
+        action="store_true",
+        help="Skip the #AIGC tag check when only editing existing human-written content",
+    )
     args = parser.parse_args()
 
     try:
-        timestamp = update_file(args.note)
+        timestamp = update_file(args.note, allow_missing_aigc=args.allow_missing_aigc)
     except (OSError, UnicodeError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
 
